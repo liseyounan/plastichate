@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>플라필터 챌린지 — 크리스마스 데모</title>
+<meta name="description" content="세탁기 미세플라스틱 저감 — DIY 필터 실험 & 사업화 데모 (학생용)"/>
+<style>
+  :root{
+    --bg1:#071124; --bg2:#0b3b2e;
+    --accent:#ffd700; --primary:#e63946; --secondary:#2ec4b6;
+    --glass: rgba(255,255,255,0.04);
+    --card-bg: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family: "Noto Sans KR", Apple SD Gothic Neo, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(1000px 480px at 10% 10%, rgba(8,48,74,0.35) 0%, transparent 18%),
+      linear-gradient(180deg,var(--bg1) 0%, var(--bg2) 60%);
+    color:#fff; -webkit-font-smoothing:antialiased; overflow:auto;
+  }
+  #app{min-height:100vh; width:100vw; display:flex; flex-direction:column;}
+  header{display:flex; align-items:center; justify-content:space-between; padding:18px 24px; gap:12px; backdrop-filter: blur(6px); background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo .icon{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:#4a2b00;background:linear-gradient(135deg,var(--accent),#ffec99);font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,0.45);}
+  h1{font-size:18px}
+  .lead{font-size:12px;color:#d9f7f0;opacity:0.95;margin-top:2px}
+  main{display:flex;flex:1;gap:20px;padding:24px;align-items:stretch}
+  .scene{flex:1;min-width:360px;border-radius:16px;padding:20px;position:relative;background:var(--card-bg);box-shadow: 0 14px 34px rgba(0,0,0,0.6);overflow:auto;}
+  .controls{width:420px;max-width:42%;min-width:300px;display:flex;flex-direction:column;gap:14px;}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:12px;box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);}
+  label{font-size:13px;display:block;margin-bottom:6px;color:#dfeff0}
+  input[type=range]{width:100%}
+  .row{display:flex;gap:8px;align-items:center}
+  .btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:10px 12px;border-radius:10px;background:linear-gradient(180deg,var(--primary),#b91c2b);color:white;border:none;cursor:pointer;font-weight:600}
+  .btn.secondary{background:linear-gradient(180deg,var(--secondary),#1aa89a);color:#003;box-shadow:none}
+  footer{padding:10px 24px;border-top:1px solid rgba(255,255,255,0.02);display:flex;justify-content:space-between;font-size:12px;color:#cfeee8}
+  .snow-layer{position:fixed;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:1}
+  .snow{position:absolute;width:100%;height:100%;background-image:radial-gradient(circle at 6px 6px, rgba(255,255,255,0.9) 1px, transparent 4px);opacity:0.6;mix-blend-mode:screen;animation:fall 14s linear infinite}
+  .snow.fast{animation-duration:7s;opacity:0.95}
+  @keyframes fall{0%{transform:translateY(-10vh)}100%{transform:translateY(100vh)}}
+  .tree-side{position:fixed;right:24px;bottom:12px;width:240px;max-width:30vw;pointer-events:none;opacity:0.95;z-index:0}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  .tbl th,.tbl td{padding:8px;border-bottom:1px dashed rgba(255,255,255,0.04);text-align:left}
+  #chart{width:100%;height:160px;background:linear-gradient(180deg, rgba(0,0,0,0.05), transparent);border-radius:8px}
+  @media (max-width:1000px){ main{flex-direction:column;padding:16px} .controls{width:100%;max-width:unset} .tree-side{display:none}}
+</style>
+</head>
+<body>
+<div id="app" role="application" aria-label="플라필터 챌린지 데모">
+  <header>
+    <div class="logo">
+      <div class="icon">★</div>
+      <div>
+        <h1>플라필터 챌린지</h1>
+        <div class="lead">세탁기 미세플라스틱 저감 — DIY 필터 실험 & 사업화 데모</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div style="padding:8px 10px;border-radius:999px;background:rgba(0,0,0,0.12);font-weight:700">학교 프로젝트 • 실험 · 비즈니스 모델</div>
+      <button id="help" class="btn secondary" aria-label="도움말">도움말</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="scene" aria-labelledby="title">
+      <h2 id="title">문제: 세탁으로 발생하는 미세플라스틱</h2>
+      <div class="sub" style="margin-bottom:12px">합성섬유 세탁시 발생하는 섬유 마이크로플라스틱이 하수로 유입되어 환경에 축적됩니다. 플라필터는 학생 수준에서 만들 수 있는 저비용 세탁 필터 키트입니다.</div>
+
+      <div class="card" style="margin-bottom:12px">
+        <strong>한눈에 보기</strong>
+        <p style="margin-top:8px;font-size:13px;color:#e8fdf6">플라스틱 미세섬유는 0.3mm 이하까지 분해되어 수계에 축적됩니다. 이 데모는 실험 설계 → 필터 제작 → 수거량 측정 → 경제성 검토까지 보여줍니다.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <strong>실험 계획(학교 레벨)</strong>
+        <div style="margin-top:8px;font-size:13px;color:#e8fdf6">
+          <ul style="padding-left:18px;line-height:1.5">
+            <li>대상: 동일 코스 세탁(면 3kg, 합성 3kg 나뉘어 수행)</li>
+            <li>조건: 표준 세탁모드, 세제 동일, 3회 반복</li>
+            <li>측정: 필터 전·후 무게(건조 기준), 포집량 = (후 - 전) g</li>
+          </ul>
+        </div>
+        <div style="margin-top:10px">
+          <label for="teamName">팀/학교 이름</label>
+          <input id="teamName" type="text" placeholder="예: OO고 플라필터팀" style="width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff">
+          <table class="tbl" aria-describedby="experiment-desc">
+            <thead><tr><th>실험번호</th><th>세탁물(종류)</th><th>필터 전(g)</th><th>필터 후(g)</th><th>포집(g)</th></tr></thead>
+            <tbody id="dataRows"></tbody>
+          </table>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="addRow" class="btn">행 추가</button>
+            <button id="exportCSV" class="btn secondary">CSV 내보내기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <strong>예상 포집량 계산기</strong>
+        <div style="margin-top:8px;font-size:13px;color:#e8fdf6">
+          <label>1회 세탁당 예상 섬유 분출량 (g)</label>
+          <input id="perWash" type="number" min="0" step="0.01" value="0.5" style="width:120px;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff">
+          <div style="height:8px"></div>
+          <label>필터 효율 (%)</label>
+          <input id="eff" type="number" min="0" max="100" value="85" style="width:120px;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff">
+          <div style="height:8px"></div>
+          <label>월 세탁 횟수 (가정/학교)</label>
+          <input id="washes" type="number" min="0" value="30" style="width:120px;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff">
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button id="calcBtn" class="btn">계산</button>
+            <button id="resetCalc" class="btn secondary">초기화</button>
+          </div>
+          <div id="calcResult" style="margin-top:10px;font-weight:700"></div>
+        </div>
+      </div>
+
+      <canvas id="chart"></canvas>
+    </section>
+
+    <aside class="controls" aria-label="controls">
+      <div class="card">
+        <label>눈 강도 (데코)</label>
+        <input id="snowRange" type="range" min="0" max="100" value="60" aria-label="눈 강도">
+        <div style="margin-top:6px;font-size:12px;color:#cfeee8">시각적 효과입니다. 실험에 영향 없음.</div>
+      </div>
+
+      <div class="card">
+        <label>템플릿</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="downloadSVG" class="btn">템플릿 내려받기</button>
+          <button id="printSVG" class="btn secondary">인쇄</button>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:#cfeee8">3D프린터 케이스 치수 또는 간단한 메쉬 패턴(인쇄용 SVG)</div>
+      </div>
+
+      <div class="card">
+        <label>데모 데이터</label>
+        <div style="display:flex;gap:8px">
+          <button id="loadDemo" class="btn">데모 불러오기</button>
+          <button id="clearData" class="btn secondary">초기화</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>주문서(시연용)</label>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="orderQty" type="number" min="1" value="10" style="width:120px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff">
+          <button id="generateQuote" class="btn">견적 생성</button>
+        </div>
+        <div id="quote" style="margin-top:8px;font-size:12px;color:#cfeee8"></div>
+      </div>
+
+      <div class="card">
+        <strong>발표 팁</strong>
+        <ul style="padding-left:18px;margin-top:8px;font-size:12px;color:#cfeee8">
+          <li>사진과 건조 무게 기준 사용</li>
+          <li>최소 3회 반복 평균 사용</li>
+          <li>비용·효율 계산으로 설득력 확보</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div>플라필터 챌린지 — 햄의 학교 프로젝트 데모</div>
+    <div>🎄 크리스마스 에디션</div>
+  </footer>
+
+  <div class="snow-layer" aria-hidden="true">
+    <div class="snow"></div>
+    <div class="snow fast" style="opacity:0.7"></div>
+  </div>
+
+  <svg class="tree-side" viewBox="0 0 200 300" aria-hidden="true">
+    <defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2ecc71"/><stop offset="1" stop-color="#0b6623"/></linearGradient></defs>
+    <polygon points="100,8 140,80 60,80" fill="url(#tg)"/>
+    <polygon points="100,60 160,140 40,140" fill="url(#tg)"/>
+    <polygon points="100,120 180,220 20,220" fill="url(#tg)"/>
+    <rect x="84" y="220" width="32" height="46" rx="4" fill="#6b3e13"/>
+  </svg>
+</div>
+
+<script>
+/* 데이터/차트/CSV/템플릿 동작 (로컬에서만 작동) */
+const $ = s => document.querySelector(s);
+let rows = [];
+const tbody = $('#dataRows');
+
+function renderTable(){
+  tbody.innerHTML = '';
+  rows.forEach((r, idx) => {
+    const tr = document.createElement('tr');
+    const collected = ((Number(r.post) || 0) - (Number(r.pre) || 0)).toFixed(2);
+    tr.innerHTML = `<td>${idx+1}</td>
+      <td><input data-idx="${idx}" data-field="type" value="${r.laundryType}" style="width:140px;background:transparent;color:#fff;border:none"></td>
+      <td><input data-idx="${idx}" data-field="pre" type="number" step="0.01" min="0" value="${r.pre}" style="width:80px;background:transparent;color:#fff;border:none"></td>
+      <td><input data-idx="${idx}" data-field="post" type="number" step="0.01" min="0" value="${r.post}" style="width:80px;background:transparent;color:#fff;border:none"></td>
+      <td>${collected} g</td>`;
+    tbody.appendChild(tr);
+  });
+  attachRowListeners();
+  updateChart();
+}
+
+function attachRowListeners(){
+  tbody.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input', (e)=>{
+      const idx = Number(e.target.dataset.idx), f = e.target.dataset.field;
+      if(!rows[idx]) return;
+      rows[idx][f === 'type' ? 'laundryType' : f] = f === 'type' ? e.target.value : Number(e.target.value);
+      renderTable(); // re-render to update collected value
+    });
+  });
+}
+
+$('#addRow').addEventListener('click', ()=>{ rows.push({laundryType:'합성섬유', pre:0.00, post:0.00}); renderTable(); });
+$('#exportCSV').addEventListener('click', ()=>{
+  const team = ($('#teamName').value || 'team').replace(/\s+/g,'_');
+  let csv = '실험번호,세탁물,필터 전(g),필터 후(g),포집(g)\n';
+  rows.forEach((r,i)=>{
+    const collected = ((Number(r.post)||0) - (Number(r.pre)||0)).toFixed(2);
+    csv += `${i+1},${r.laundryType},${r.pre||0},${r.post||0},${collected}\n`;
+  });
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `${team}_plafilter.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+
+$('#calcBtn').addEventListener('click', ()=>{
+  const perWash = Math.max(0, Number($('#perWash').value)||0);
+  const eff = Math.min(100, Math.max(0, Number($('#eff').value)||0));
+  const washes = Math.max(0, Number($('#washes').value)||0);
+  const monthlyCaptured = perWash * (eff/100) * washes;
+  $('#calcResult').textContent = `예상 월 포집량: ${monthlyCaptured.toFixed(2)} g (필터 효율 ${eff}% 기준)`;
+});
+$('#resetCalc').addEventListener('click', ()=>{ $('#perWash').value = 0.5; $('#eff').value = 85; $('#washes').value = 30; $('#calcResult').textContent = ''; });
+
+$('#loadDemo').addEventListener('click', ()=>{ rows = [{laundryType:'합성 3kg', pre:0.00, post:0.85},{laundryType:'면 3kg', pre:0.00, post:0.12},{laundryType:'합성 3kg(반복)', pre:0.00, post:0.78}]; renderTable(); });
+$('#clearData').addEventListener('click', ()=>{ rows = []; renderTable(); });
+
+const chart = document.getElementById('chart'); const ctx = chart.getContext && chart.getContext('2d');
+function sizeCanvas(){ if(!ctx) return; chart.width = chart.clientWidth * devicePixelRatio; chart.height = chart.clientHeight * devicePixelRatio; ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+window.addEventListener('resize', ()=>{ sizeCanvas(); updateChart(); }); sizeCanvas();
+
+function updateChart(){
+  if(!ctx) return;
+  ctx.clearRect(0,0,chart.width,chart.height);
+  const data = rows.map(r => Math.max(0, ((Number(r.post)||0) - (Number(r.pre)||0))));
+  const w = chart.clientWidth, h = chart.clientHeight;
+  sizeCanvas();
+  const max = Math.max(0.1, ...data, 0.1);
+  const barW = Math.max(12, (w - 40) / Math.max(1, data.length) - 10);
+  data.forEach((val,i)=>{
+    const x = 20 + i*(barW+10);
+    const barH = (val / max) * (h - 40);
+    const g = ctx.createLinearGradient(x, h-20, x, h-20-barH);
+    g.addColorStop(0,'#ff6b6b'); g.addColorStop(1,'#ffd700');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, h-20-barH, barW, barH);
+    ctx.fillStyle = '#e8fdf6';
+    ctx.fillText((val).toFixed(2)+'g', x, Math.max(12, h-24-barH));
+  });
+}
+
+/* SVG 템플릿 */
+const svgTemplate = `<?xml version="1.0" encoding="utf-8"?><svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><style>.title{font: bold 6px sans-serif; fill:#003;} .mesh{stroke:#000; stroke-width:0.02}</style><rect x="10" y="20" width="190" height="110" fill="none" stroke="#003" stroke-width="0.2"/><text x="12" y="18" class="title">플라필터 - 메쉬 시트 (단위: mm)</text>${Array.from({length:19}).map((_,i)=>`<line x1="${15 + i*9.5}" y1="25" x2="${15 + i*9.5}" y2="120" class="mesh"/>`).join('')}${Array.from({length:10}).map((_,i)=>`<line x1="15" y1="${25 + i*10}" x2="200" y2="${25 + i*10}" class="mesh"/>`).join('')}<text x="12" y="135" class="title">설명: 이 템플릿은 간단한 메쉬 패턴 인쇄용입니다. 실제 제작 시 재료(스테인리스 메쉬 등) 선택 권장.</text></svg>`;
+
+$('#downloadSVG').addEventListener('click', ()=>{
+  const blob = new Blob([svgTemplate], {type:'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'plafilter_template.svg'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+$('#printSVG').addEventListener('click', ()=>{
+  const w = window.open('', '_blank'); if(!w) return alert('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.'); w.document.write(svgTemplate); w.document.close(); w.focus(); w.print();
+});
+
+/* 견적 (시연용) */
+$('#generateQuote').addEventListener('click', ()=>{
+  const qty = Math.max(1, Number($('#orderQty').value) || 1);
+  const unitCost = 2.5; const setup = 15; const total = (unitCost * qty) + setup;
+  $('#quote').textContent = `견적: 수량 ${qty}개, 단가 ${unitCost.toFixed(2)}원, 설치비 ${setup}원 → 총 ${total.toFixed(2)}원 (시연값)`;
+});
+
+$('#help').addEventListener('click', ()=>{ alert('플라필터 챌린지 데모\\n\\n- 실험 테이블에 데이터를 입력하세요.\\n- 계산기로 월 포집량을 예상하고, CSV로 내보내 발표 자료로 사용하세요.\\n- 템플릿을 내려받아 실제로 제작해 실험해보세요.\\n\\n(이 앱은 로컬 데모용입니다. 서버 연동 없이 작동합니다.)'); });
+
+rows = [{laundryType:'합성섬유', pre:0.00, post:0.00}];
+renderTable();
+updateChart();
+
+$('#snowRange').addEventListener('input', (e)=>{ const v = Number(e.target.value); document.querySelectorAll('.snow').forEach((s,i)=>{ s.style.opacity = (0.1 + v/120).toString(); s.style.animationDuration = (7 - v/30 + i*1.5) + 's'; }); });
+</script>
+</body>
+</html>
